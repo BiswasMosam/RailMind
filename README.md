@@ -1,137 +1,69 @@
 # RailMind
-SIH Problem 
 
-🚆 Railway Train Dispatch Optimization
-📌 Overview
+**Thirty trains, six tracks, one station. Which train goes where, and who waits?**
 
-This project implements an optimized train scheduling and dispatch algorithm for railway junctions using Google OR-Tools (CP-SAT).
-It automatically decides which train should go first, which track/platform it should use, and how to minimize delays while ensuring safety and efficiency.
+RailMind (Rail Mitra) answers that with constraint programming. It gives every train a track and a start time, never puts two trains on one track at once, and makes the least important trains absorb the delay. Built for a Smart India Hackathon (SIH) problem.
 
-Think of it as a Google Maps for trains — it doesn’t just show conflicts, it recommends the best path and dynamically replans when disruptions occur.
+![Gantt chart of 30 trains across six tracks](gantt_schedule.png)
 
-✨ Key Features
+*A schedule from an earlier run. Each bar is one train holding a track.*
 
-Track Directionality & Loop Line Handling
-Supports bidirectional tracks, one-way tracks, and a loop line (penalized but used for congestion relief).
+## What it gets right
 
-Platform Management
-Assigns trains to available platforms of sufficient length. Freight trains pass through without platforms.
+From the saved run in `scheduled_output.csv`:
 
-Train Prioritization
+| Train type | Trains | Average delay | Longest delay |
+|---|---|---|---|
+| Express | 6 | 0 min | 0 min |
+| Passenger | 8 | 0.4 min | 3 min |
+| Special | 8 | 4.8 min | 13 min |
+| Freight | 8 | 15.8 min | 29 min |
+| **All** | **30** | **5.6 min** | **29 min** |
 
-Express → highest priority
+No two trains overlap on a track, and none starts before it arrives.
 
-Passenger → medium priority
+## How it works
 
-Special → flexible
+1. **Read** 30 trains from `station_trains_30.csv`: arrival, departure, type, priority, current delay, direction.
+2. **Work out** how long each train holds a track: approach, stop, exit and train length, plus a safety buffer that grows with how late the train already is.
+3. **Solve** with Google OR-Tools CP-SAT. Each train gets exactly one track that allows its direction.
+4. **Save** the schedule, the delay and track use figures, and draw the charts.
 
-Freight → lowest priority
+| Track | Direction |
+|---|---|
+| A | Top to bottom |
+| E | Bottom to top |
+| B, C, D | Both |
+| Loop | Both, with a small penalty so it is used for overflow |
 
-Delay Modeling
+The solver minimises total delay, weighted by train type: express 100, passenger 50, special 20, freight 10.
 
-Trains cannot start before ETA.
+## Run it
 
-Soft max-delay penalties instead of hard caps.
+```
+pip install ortools pandas matplotlib jinja2 notebook
+jupyter notebook TRAIN.ipynb
+```
 
-Weighted penalties ensure express trains suffer the least delay.
+Run all cells. It takes about 30 seconds and overwrites `scheduled_output.csv` and `kpi_summary.csv`.
 
-Buffers & Safety
-Includes approach, dwell, exit times, train length factors, and ETA uncertainty margins.
+## Good to know
 
-KPIs (Performance Metrics)
+- The solver stops after 30 seconds with the best schedule it has found, so the numbers change a little from run to run.
+- The notebook also draws a first come, first served schedule. That baseline counts the safety buffer twice, so its delays look worse than they should. Do not read the gap between the two charts as the real gain.
+- Platforms are checked for being open and long enough, but trains are assigned to tracks, not to platforms.
+- It plans one station from a file. It is not connected to live train data.
 
-Average Delay → overall punctuality
+## What is in here
 
-Maximum Delay → worst-case passenger experience
+| File | What it is |
+|---|---|
+| `TRAIN.ipynb` | The project: data, baseline, solver, charts |
+| `station_trains_30.csv` | The 30 trains |
+| `scheduled_output.csv`, `kpi_summary.csv` | The saved result |
+| `prototyprRM.ipynb` | Earlier version whose first come, first served baseline closes track D for 20 minutes |
+| `RailXFirst.ipynb`, `train_dispatcher.ipynb` | Earlier experiments, kept for history |
+| `sim.ipynb` | A small SimPy queue example, not part of the scheduler |
+| PDF files | Exported charts |
 
-Track Utilization % → efficiency of track usage
-
-Disruption Handling
-Handles:
-
-Platform closures
-
-Unscheduled trains
-
-Track blocks
-
-Piling delays
-
-🛠️ System Architecture
-
-Data Ingestion
-Collects ETAs, train types, delays, track/platform availability, and disruptions.
-
-Conflict Detection
-Identifies overlaps in track/platform usage or headway violations.
-
-Optimization (CP-SAT)
-Solves a weighted objective:
-
-Minimize Σ(weight × delay) + penalties(loop usage, platform changes)
-
-
-Safety Verification
-Ensures no violation of buffers, track rules, or headways.
-
-Output
-
-Optimized train order & track assignment
-
-Human-readable explanation
-
-KPIs (delay, throughput, utilization)
-
-Gantt chart visualization
-
-📊 Example Output
-
-Optimized Schedule (CSV export) with planned entry/exit times, assigned track/platform, and delay.
-
-Gantt Chart showing train flows across tracks.
-
-KPIs:
-
-Avg delay = 3.2 min
-
-Max delay = 12 min
-
-Track B utilization = 87%
-
-🚀 Tech Stack
-
-Backend: Python (FastAPI)
-
-Optimization: OR-Tools CP-SAT, Pyomo MILP
-
-Simulation: SimPy
-
-Database: PostgreSQL + TimescaleDB
-
-Frontend: React + Tailwind, D3.js for Gantt charts
-
-Monitoring: Grafana / Metabase
-
-🧪 Testing & Evaluation
-
-Unit tests for scoring, buffers, constraints
-
-Integration tests (API + solver + verifier)
-
-Scenario tests (platform closure, unscheduled arrivals, track blockages)
-
-A/B testing: manual vs optimized schedules
-
-🔮 Future Enhancements
-
-Multi-junction & multi-section optimization
-
-Predictive maintenance integration
-
-Operator UI with what-if simulations
-
-Machine learning to improve scoring weights from historical data
-
-📌 Conclusion
-
-This project demonstrates a real-time, disruption-aware train dispatch optimizer that balances efficiency, punctuality, and safety. By combining constraint programming, weighted delay penalties, and dynamic replanning, it acts as a powerful decision-support tool for railway controllers, reducing delays and improving throughput at congested junctions.
+**Stack:** Python, OR-Tools CP-SAT, pandas, matplotlib
