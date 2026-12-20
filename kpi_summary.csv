@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 KPI,Value
 Average Delay (min),5.566666666666666
 Maximum Delay (min),29.0
@@ -8,14 +7,3 @@ Track C Utilization (%),36.53846153846153
 Track D Utilization (%),44.230769230769226
 Track E Utilization (%),39.42307692307692
 Track Loop Utilization (%),31.73076923076923
-=======
-KPI,Value
-Average Delay (min),5.566666666666666
-Maximum Delay (min),29.0
-Track A Utilization (%),38.46153846153847
-Track B Utilization (%),39.42307692307692
-Track C Utilization (%),36.53846153846153
-Track D Utilization (%),44.230769230769226
-Track E Utilization (%),39.42307692307692
-Track Loop Utilization (%),31.73076923076923
->>>>>>> d8f1cabd1264da890050a33e760c090c0fa4f09e
