@@ -6,19 +6,21 @@ RailMind (Rail Mitra) answers that with constraint programming. It gives every t
 
 ![Gantt chart of 30 trains across six tracks](gantt_schedule.png)
 
-*A schedule from an earlier run. Each bar is one train holding a track.*
+*The saved schedule. Each bar is one train holding a track, and the gaps include the safety buffer.*
 
 ## What it gets right
 
-From the saved run in `scheduled_output.csv`:
+The same 30 trains, scheduled by the solver and by plain first come, first served (FCFS). Delays in minutes, from the saved run in `TRAIN.ipynb`:
 
-| Train type | Trains | Average delay | Longest delay |
-|---|---|---|---|
-| Express | 6 | 0 min | 0 min |
-| Passenger | 8 | 0.4 min | 3 min |
-| Special | 8 | 4.8 min | 13 min |
-| Freight | 8 | 15.8 min | 29 min |
-| **All** | **30** | **5.6 min** | **29 min** |
+| Train type | Trains | Solver, average | FCFS, average | Solver, longest | FCFS, longest |
+|---|---|---|---|---|---|
+| Express | 6 | **0.33** | 4.17 | 1 | 5 |
+| Passenger | 8 | **0.25** | 4.12 | 2 | 8 |
+| Special | 8 | 4.38 | 3.38 | 19 | 6 |
+| Freight | 8 | 14.75 | 5.12 | 30 | 9 |
+| All | 30 | 5.23 | 4.20 | 30 | 9 |
+
+Express and passenger trains hardly wait. Freight pays for it, and the average over all trains is a little higher than FCFS. That is the trade the solver is asked to make.
 
 No two trains overlap on a track, and none starts before it arrives.
 
@@ -50,7 +52,7 @@ Run all cells. It takes about 30 seconds and overwrites `scheduled_output.csv` a
 ## Good to know
 
 - The solver stops after 30 seconds with the best schedule it has found, so the numbers change a little from run to run.
-- The notebook also draws a first come, first served schedule. That baseline counts the safety buffer twice, so its delays look worse than they should. Do not read the gap between the two charts as the real gain.
+- Both schedules use the same track times and safety buffers, so the comparison is like for like.
 - Platforms are checked for being open and long enough, but trains are assigned to tracks, not to platforms.
 - It plans one station from a file. It is not connected to live train data.
 
